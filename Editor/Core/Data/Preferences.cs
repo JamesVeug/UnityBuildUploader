@@ -8,6 +8,8 @@ namespace Wireframe
 {
     public static class Preferences
     {
+        private const string DefaultDescriptionKey = "BuildUploader_DefaultDescriptionFormat";
+
         internal static readonly string DefaultCacheFolder = Path.Combine(Application.persistentDataPath, "BuildUploader", "CachedBuilds");
 
         public enum ShowIf
@@ -203,10 +205,16 @@ namespace Wireframe
             set => EditorPrefs.SetBool("BuildUploader_AutoDecompressZippedSourceFiles", value);
         }
         
+        /// <summary>
+        /// Default Description when starting an upload task.
+        /// Recommended to leave blank so the Upload tab asks for a description before uploading.
+        /// The version and build number come from <see cref="BuildUploaderProjectSettings.DescriptionPrefix"/>.
+        /// Per project, so the Default Description older versions shared between projects isn't used here.
+        /// </summary>
         public static string DefaultDescriptionFormat
         {
-            get => EditorPrefs.GetString("BuildUploader_DefaultDescriptionFormat", "v{version} - ");
-            set => EditorPrefs.SetString("BuildUploader_DefaultDescriptionFormat", value);
+            get => ProjectEditorPrefs.GetString(DefaultDescriptionKey, "");
+            set => ProjectEditorPrefs.SetString(DefaultDescriptionKey, value);
         }
         
         public static string CacheFolderPath

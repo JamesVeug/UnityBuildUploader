@@ -29,6 +29,8 @@ namespace Wireframe
         // Task
         public const string TASK_PROFILE_NAME_KEY = "{taskProfileName}";
         public const string TASK_DESCRIPTION_KEY = "{taskDescription}";
+        public const string TASK_DESCRIPTION_NO_PREFIX_KEY = "{taskDescriptionNoPrefix}";
+        public const string TASK_DESCRIPTION_PREFIX_KEY = "{taskDescriptionPrefix}";
         public const string TASK_FAILED_REASONS_KEY = "{taskFailedReasons}";
         public const string TASK_STATUS_KEY = "{taskStatus}";
         
@@ -114,7 +116,9 @@ namespace Wireframe
             
             // Task
             AddS(TASK_PROFILE_NAME_KEY, null, "The name of the upload profile or task specified when creating the task.");
-            AddS(TASK_DESCRIPTION_KEY, null, "The description of the current task being executed.");
+            AddS(TASK_DESCRIPTION_KEY, null, "The description of the current task being executed, after the Description Prefix from Project Settings. eg: v1.0.0 #22 - Hotfix");
+            AddS(TASK_DESCRIPTION_NO_PREFIX_KEY, null, "The description of the current task being executed, without the Description Prefix from Project Settings. eg: Hotfix");
+            AddS(TASK_DESCRIPTION_PREFIX_KEY, DescriptionPrefix, "The Description Prefix from Project Settings that {taskDescription} puts in front of the description. eg: v1.0.0 #22 - ");
             AddS(TASK_FAILED_REASONS_KEY, null, "Gets the reasons why the task failed.");
             AddS(TASK_STATUS_KEY, null, "Get a small message describing the status of the Upload Task.");
 
@@ -177,9 +181,13 @@ namespace Wireframe
             AddS(VERSION_REVISION_SEM_KEY, ()=> Utils.ToSemantic(Utils.VersionSegmentToString(Application.version, Utils.VersionSegment.Revision)), "The revision segment of the version of your project as specified in Player Settings but with only numbers. eg: 1 from a1.2.3-beta1");
         }
 
+        internal static string DescriptionPrefix()
+        {
+            return Utils.Replace(BuildUploaderProjectSettings.Instance.DescriptionPrefix ?? "", TASK_DESCRIPTION_PREFIX_KEY, "", StringComparison.OrdinalIgnoreCase);
+        }
+
         internal static string RootPath()
         {
-            // Strip out the key itself so a self referencing root path can not loop forever
             return Utils.Replace(Preferences.RootPath, ROOT_PATH_KEY, "", StringComparison.OrdinalIgnoreCase);
         }
 

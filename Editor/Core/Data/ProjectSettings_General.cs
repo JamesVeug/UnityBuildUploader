@@ -14,7 +14,7 @@ namespace Wireframe
         {
             HashSet<string> keywords = new HashSet<string>(new[]
             {
-                "Build", "Uploader", "Build Uploader", "BuildUploader", "Pipe", "line", "pipe line", "Pipeline", "meta", "data", "Android", "Keystore"
+                "Build", "Uploader", "Build Uploader", "BuildUploader", "Pipe", "line", "pipe line", "Pipeline", "meta", "data", "Android", "Keystore", "Description", "Prefix"
             });
             
             var provider =
@@ -54,6 +54,34 @@ namespace Wireframe
 
             GUILayout.Label("", EditorStyles.boldLabel);
             
+            GUILayout.Label("Upload", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUIContent label = new GUIContent("Description Prefix",
+                    "Goes in front of the description wherever {taskDescription} is used, so everyone sharing the project uploads with the same " +
+                    "version and build number. Use {taskDescriptionNoPrefix} for the description without it, or {taskDescriptionPrefix} for the prefix alone. " +
+                    "Leave empty for no prefix.\n\n" +
+                    $"Default: {BuildUploaderProjectSettings.DefaultDescriptionPrefix}\n" +
+                    "eg: v1.0.0 #22 - Hotfix for missing player texture");
+                GUILayout.Label(label, GUILayout.MaxWidth(150));
+
+                string newPrefix = EditorGUILayout.TextField(settings.DescriptionPrefix);
+                if (newPrefix != settings.DescriptionPrefix)
+                {
+                    settings.DescriptionPrefix = newPrefix;
+                    BuildUploaderProjectSettings.Save();
+                }
+
+                if (GUILayout.Button(new GUIContent("Reset", "Set back to " + BuildUploaderProjectSettings.DefaultDescriptionPrefix), GUILayout.Width(50)))
+                {
+                    settings.DescriptionPrefix = BuildUploaderProjectSettings.DefaultDescriptionPrefix;
+                    BuildUploaderProjectSettings.Save();
+                    GUI.FocusControl(null);
+                }
+            }
+
+            GUILayout.Label("", EditorStyles.boldLabel);
+
             GUILayout.Label("Build Meta Data", EditorStyles.boldLabel);
             using (new EditorGUILayout.HorizontalScope())
             {

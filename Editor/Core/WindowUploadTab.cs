@@ -463,7 +463,7 @@ namespace Wireframe
                 {
                     using (new EditorGUI.DisabledScope(true))
                     {
-                        string formattedDescription = m_context.FormatString(m_buildDescription);
+                        string formattedDescription = m_context.FormatString(Context.TASK_DESCRIPTION_KEY);
                         GUILayout.TextArea(formattedDescription, GUILayout.ExpandHeight(true));
                     }
                 }
@@ -475,7 +475,7 @@ namespace Wireframe
                 GUILayout.EndScrollView();
             }
         }
-
+        
         /// <summary>
         /// The description on one line, shown while its foldout is collapsed.
         /// </summary>
@@ -485,7 +485,7 @@ namespace Wireframe
             {
                 using (new EditorGUI.DisabledScope(true))
                 {
-                    string formattedDescription = m_context.FormatString(m_buildDescription);
+                    string formattedDescription = m_context.FormatString(Context.TASK_DESCRIPTION_KEY);
                     GUILayout.TextArea(formattedDescription, GUILayout.ExpandWidth(true));
                 }
             }
@@ -646,7 +646,6 @@ namespace Wireframe
             UploadProfile uploadProfile = UploadProfile.FromPath(m_currentUploadProfileData.FilePath);
             uploadProfile.ProfileName = m_context.FormatString(uploadProfile.ProfileName);
             
-            string description = m_context.FormatString(m_buildDescription);
             UploadTask uploadTask;
             try
             {
@@ -658,6 +657,8 @@ namespace Wireframe
                 return;
             }
 
+
+            string description = m_context.FormatString(m_buildDescription);
             uploadTask.SetBuildDescription(description);
             uploadTask.SetDryRun(m_dryRun);
             uploadTask.StartedFromWindow = true;

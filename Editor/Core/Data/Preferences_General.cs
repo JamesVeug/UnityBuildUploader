@@ -19,7 +19,7 @@ namespace Wireframe
                     label = "General",
                     keywords = new HashSet<string>(new[]
                     {
-                        "Build", "Uploader", "Build Uploader", "BuildUploader", "Pipe", "line", "Pipe line", "Pipeline", "Cache", "Update", "Version", "Folder", "Explorer"
+                        "Build", "Uploader", "Build Uploader", "BuildUploader", "Pipe", "line", "Pipe line", "Pipeline", "Cache", "Update", "Version", "Folder", "Explorer", "Description"
                     }),
                 };
 
@@ -96,7 +96,8 @@ namespace Wireframe
             {
                 EditorGUILayout.LabelField(
                     new GUIContent("Default Description:", 
-                        "Description in the Upload tab to start with when opened. See docs for possible string formats such as {version}."), 
+                        "Description in the Upload tab to start with when opened. See docs for possible string formats such as {version}.\n\n" +
+                        "Recommended to leave empty so starting an upload task asks the user for a description first to avoid accidentally leaving it blank. The Description Prefix in Project Settings goes in front of this."),
                     GUILayout.Width(200));
 
                 string descFormat = Preferences.DefaultDescriptionFormat;
@@ -106,7 +107,7 @@ namespace Wireframe
                     Preferences.DefaultDescriptionFormat = newDescFormat;
                 }
             }
-            
+
             using (new GUILayout.HorizontalScope())
             {
                 EditorGUILayout.LabelField(

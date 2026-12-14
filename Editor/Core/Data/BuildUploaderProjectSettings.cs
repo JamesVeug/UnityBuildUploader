@@ -4,10 +4,11 @@ using UnityEngine;
 
 namespace Wireframe
 {
-    public class BuildUploaderProjectSettings
+    public partial class BuildUploaderProjectSettings
     {
+        internal const string DefaultDescriptionPrefix = "v" + Context.VERSION_KEY + " #" + Context.BUILD_NUMBER_KEY + " -";
+
         private static readonly string FilePath = Application.dataPath + "/../BuildUploader/ProjectSettings.json";
-        private static readonly int CurrentVersion = 1;
         
         // Temporary for platforms that don't support the streaming assets folder (ie: Android)
         internal const string MetaDataResourcesFolder = "Assets/BuildUploaderBuildData";
@@ -38,6 +39,10 @@ namespace Wireframe
         // stays clean in version control (#109). {buildNumber} and {uploadNumber} then repeat between runs.
         public bool SkipBuildAndUploadNumberUpdates;
 
+        // Goes in front of the description wherever {taskDescription} is used, so everyone sharing the project
+        // uploads with the same version and build number. {taskDescriptionNoPrefix} leaves it out.
+        public string DescriptionPrefix = DefaultDescriptionPrefix;
+
         public BuildUploaderProjectSettings()
         {
             Version = CurrentVersion;
@@ -52,6 +57,12 @@ namespace Wireframe
                 if (savedData != null)
                 {
                     _instance = savedData;
+                    if (_instance.Version < CurrentVersion)
+                    {
+                        _instance.Upgrade();
+                        Save();
+                    }
+
                     return;
                 }
             }
