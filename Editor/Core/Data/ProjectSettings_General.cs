@@ -59,7 +59,7 @@ namespace Wireframe
             {
                 GUIContent label = new GUIContent("Include Streaming Folder", 
                     "Include a BuildData.json file in your builds StreamingAssets folder so your can reference the build number and other variables in your game." +
-                    " Packaged players such as Android get it as a Resources text asset instead, added for the build and removed after." +
+                    " Packaged players such as Android, and WebGL, get it as a Resources text asset instead, added for the build and removed after." +
                     "\n\nSee BuildMetaData.Get()");
                 GUILayout.Label(label, GUILayout.MaxWidth(150));
 

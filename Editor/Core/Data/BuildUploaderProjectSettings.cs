@@ -137,12 +137,13 @@ namespace Wireframe
         }
         
         /// <summary>
-        /// Desktop and WebGL players are folders, so BuildData.json is added to their StreamingAssets after the build.
-        /// Other players are packaged (an .apk or .aab on Android) and get it through Resources before the build.
+        /// Desktop players are folders, so BuildData.json is added to their StreamingAssets after the build.
+        /// Other players get it through Resources before the build: packaged ones (an .apk or .aab on Android) can't
+        /// be changed afterwards, and WebGL's StreamingAssets is a URL that BuildMetaData.Get() can't read synchronously.
         /// </summary>
         internal static bool CanAddMetaDataAfterBuild(BuildTargetGroup targetGroup)
         {
-            return targetGroup == BuildTargetGroup.Standalone || targetGroup == BuildTargetGroup.WebGL;
+            return targetGroup == BuildTargetGroup.Standalone;
         }
 
         /// <summary>
