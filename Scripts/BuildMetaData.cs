@@ -24,7 +24,7 @@ namespace Wireframe
             data.UploadNumber = 123456789;
             return data;
 #else
-            
+#if !UNITY_WEBGL // StreamingAssets is a URL on WebGL, so its build gets the meta data through Resources
             // Get from build settings
             string streamingAssetsPath = Application.streamingAssetsPath;
             string path = Path.Combine(streamingAssetsPath, "BuildData") + ".json";
@@ -33,6 +33,7 @@ namespace Wireframe
                 string json = File.ReadAllText(path);
                 return JsonUtility.FromJson<BuildMetaData>(json);
             }
+#endif
 
             TextAsset resource = Resources.Load<TextAsset>(ResourceName);
             if (resource != null)
