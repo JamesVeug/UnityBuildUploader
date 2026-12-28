@@ -181,7 +181,8 @@ namespace Wireframe.UnitTest
         public void PackagedPlayersGetMetaDataThroughResources()
         {
             Assert.IsTrue(BuildUploaderProjectSettings.CanAddMetaDataAfterBuild(BuildTargetGroup.Standalone));
-            Assert.IsTrue(BuildUploaderProjectSettings.CanAddMetaDataAfterBuild(BuildTargetGroup.WebGL));
+            // WebGL's StreamingAssets is a URL, so BuildMetaData.Get() can't read a file there
+            Assert.IsFalse(BuildUploaderProjectSettings.CanAddMetaDataAfterBuild(BuildTargetGroup.WebGL));
             Assert.IsFalse(BuildUploaderProjectSettings.CanAddMetaDataAfterBuild(BuildTargetGroup.Android));
 
             BuildUploaderProjectSettings.SaveToResources(new BuildMetaData { BuildNumber = 42, UploadNumber = 7 });
