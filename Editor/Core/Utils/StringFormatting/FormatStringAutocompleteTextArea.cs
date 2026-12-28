@@ -27,9 +27,11 @@ namespace Wireframe
 
         private List<Command> m_suggestions = new List<Command>();
         private int m_anchorIndex = -1;
-        private int m_tokenEndIndex;
+        private string m_token = "";
         private int m_selectedIndex;
         private Command m_pendingSelection;
+        private int m_pendingAnchorIndex;
+        private string m_pendingToken = "";
         private Rect m_dropdownScreenRect;
         private Rect m_dropdownTopLevelRect;
         private bool m_swallowMouseUp;
@@ -76,10 +78,7 @@ namespace Wireframe
 
             if (m_pendingSelection != null)
             {
-                newText = InsertSelection(newText, m_pendingSelection);
-                m_pendingSelection = null;
-                Close();
-                return newText;
+                return ApplyPendingSelection(newText);
             }
 
             if (Event.current.type == EventType.Repaint)
@@ -218,7 +217,7 @@ namespace Wireframe
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
                 case KeyCode.Tab:
-                    m_pendingSelection = m_suggestions[m_selectedIndex];
+                    PickSuggestion(m_selectedIndex);
                     m_swallowSubmitCharacter = true;
                     e.Use();
                     break;
@@ -270,8 +269,7 @@ namespace Wireframe
             int row = Mathf.FloorToInt(relY / RowHeight);
             if (row >= 0 && row < m_suggestions.Count)
             {
-                m_pendingSelection = m_suggestions[row];
-                m_selectedIndex = row;
+                PickSuggestion(row);
             }
 
             m_swallowMouseUp = true;
@@ -289,12 +287,28 @@ namespace Wireframe
 
             TextEditor editor = GetActiveTextEditor();
             int cursor = editor != null ? Mathf.Clamp(editor.cursorIndex, 0, text.Length) : text.Length;
+            if (!OpenAt(text, cursor, ctx))
+            {
+                return;
+            }
 
+            float width = Mathf.Max(240f, textAreaRect.width);
+            float height = RowHeight * m_suggestions.Count + Padding * 2f;
+            Vector2 screenPos = GUIUtility.GUIToScreenPoint(new Vector2(textAreaRect.x, textAreaRect.yMax));
+            m_dropdownScreenRect = new Rect(screenPos.x, screenPos.y, width, height);
+        }
+
+        /// <summary>
+        /// Lists the suggestions for the '{' token that ends at the cursor, or closes the dropdown and
+        /// returns false when there is no token or nothing matches it.
+        /// </summary>
+        internal bool OpenAt(string text, int cursor, Context ctx)
+        {
             int anchor = FindTokenAnchor(text, cursor);
             if (anchor < 0)
             {
                 Close();
-                return;
+                return false;
             }
 
             string rawSearch = text.Substring(anchor, cursor - anchor);   // includes leading '{', e.g. "{commit"
@@ -310,21 +324,31 @@ namespace Wireframe
             if (matches.Count == 0)
             {
                 Close();
-                return;
+                return false;
             }
 
             m_suggestions = matches;
             m_anchorIndex = anchor;
-            m_tokenEndIndex = cursor;
+            m_token = rawSearch;
             if (m_selectedIndex >= m_suggestions.Count)
             {
                 m_selectedIndex = 0;
             }
 
-            float width = Mathf.Max(240f, textAreaRect.width);
-            float height = RowHeight * m_suggestions.Count + Padding * 2f;
-            Vector2 screenPos = GUIUtility.GUIToScreenPoint(new Vector2(textAreaRect.x, textAreaRect.yMax));
-            m_dropdownScreenRect = new Rect(screenPos.x, screenPos.y, width, height);
+            return true;
+        }
+
+        /// <summary>
+        /// Remembers the suggestion with the token it replaces. A mouse click is used before the field is
+        /// drawn, and control ids are -1 during a used event, so the field isn't recognised and the dropdown
+        /// is closed before a later event inserts the suggestion.
+        /// </summary>
+        internal void PickSuggestion(int index)
+        {
+            m_selectedIndex = index;
+            m_pendingSelection = m_suggestions[index];
+            m_pendingAnchorIndex = m_anchorIndex;
+            m_pendingToken = m_token;
         }
 
         private static bool IsSubmitCharacter(char c)
@@ -372,16 +396,27 @@ namespace Wireframe
             return s_recycledEditorProperty?.GetValue(null, null) as TextEditor;
         }
 
-        private string InsertSelection(string text, Command command)
+        internal string ApplyPendingSelection(string text)
         {
-            int anchor = Mathf.Clamp(m_anchorIndex, 0, text.Length);
-            int end = Mathf.Clamp(m_tokenEndIndex, anchor, text.Length);
-            string result = text.Substring(0, anchor) + command.Key + text.Substring(end);
+            string key = m_pendingSelection.Key;
+            int anchor = m_pendingAnchorIndex;
+            string token = m_pendingToken;
+            m_pendingSelection = null;
+            Close();
+
+            text = text ?? "";
+            if (anchor > text.Length || string.CompareOrdinal(text, anchor, token, 0, token.Length) != 0)
+            {
+                // The text changed since the suggestion was picked, so there is no token to replace.
+                return text;
+            }
+
+            string result = text.Substring(0, anchor) + key + text.Substring(anchor + token.Length);
 
             TextEditor editor = GetActiveTextEditor();
             if (editor != null)
             {
-                int newCursor = anchor + command.Key.Length;
+                int newCursor = anchor + key.Length;
                 editor.text = result;
                 editor.cursorIndex = newCursor;
                 editor.selectIndex = newCursor;
